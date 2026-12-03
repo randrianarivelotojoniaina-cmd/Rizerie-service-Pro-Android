@@ -17,8 +17,8 @@ jobs:
       - name: Extraire ZIP Android compact sans QR
         run: |
           set -euo pipefail
-          if [ -f Rizerie_ServicePro_Android_Compact_Sans_QR.zip ]; then
-            unzip -q Rizerie_ServicePro_Android_Compact_Sans_QR.zip -d source
+          if [ -f Rizerie_ServicePro_Android_Compact_Sans_QR(1).zip ]; then
+            unzip -q Rizerie_ServicePro_Android_Compact_Sans_QR(1).zip -d source
           elif [ -f Rizerie_V27_Android_QR_Correctif_Source.zip ]; then
             unzip -q Rizerie_V27_Android_QR_Correctif_Source.zip -d source
           elif [ -f android/app/build.gradle ]; then
