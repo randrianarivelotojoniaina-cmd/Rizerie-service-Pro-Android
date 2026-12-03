@@ -49,6 +49,6 @@ jobs:
       - name: Publier APK
         uses: actions/upload-artifact@v4
         with:
-          name: Rizerie-V27-QR-Correctif-APK
+          name: Rizerie-V27-QR-Correctif-fintina-APK
           path: source/android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
