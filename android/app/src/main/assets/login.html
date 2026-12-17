@@ -1,0 +1,24 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rizerie Service Pro — Connexion</title>
+<style>
+*{box-sizing:border-box}body{min-height:100vh;margin:0;display:grid;place-items:center;background:linear-gradient(135deg,#061932,#113b6f 60%,#e5effb);font:15px Segoe UI,Arial,sans-serif;color:#19304c}
+main{width:min(92vw,480px);padding:33px;background:#fff;border-radius:20px;box-shadow:0 22px 70px #06172c55}h1{margin:0;color:#062a57;font-size:27px}.sub{font-size:13px;color:#617790;margin-top:8px}label{display:block;margin:17px 0 8px;font-weight:700}input{width:100%;padding:13px 14px;border:1px solid #bdcee5;border-radius:10px;font:inherit}input:focus{outline:3px solid #c7dfff;border-color:#167bde}.password-wrap{display:flex;align-items:stretch;position:relative}.password-wrap input{padding-right:52px}.password-toggle{position:absolute;right:5px;top:5px;bottom:5px;width:42px;margin:0;padding:0;background:transparent;color:#1b568d;border-radius:8px;font-size:21px;display:grid;place-items:center}.password-toggle:focus{outline:2px solid #9bd7ff}.password-toggle:hover{background:#edf6ff}button{border:0;border-radius:10px;padding:13px 18px;background:#006bd3;color:#fff;font-weight:700;cursor:pointer;width:100%;margin-top:20px}button:focus{outline:3px solid #9bd7ff}.logo{font-size:29px}.tip{color:#5a708a;font-size:12px;line-height:1.6}.error{min-height:20px;color:#c0253f;font-weight:bold}</style></head>
+<body><main><div class="logo">🌾</div><h1>Rizerie Service Pro</h1><p class="sub">Logiciel Windows · Multi-rizeries · Base SQLite locale</p>
+<h2 id="heading">Connexion administrateur</h2><p id="help" class="tip"></p>
+<form id="loginForm"><label for="password">Mot de passe administrateur</label><div class="password-wrap"><input id="password" type="password" required autocomplete="current-password"><button class="password-toggle" type="button" data-password-toggle="password" aria-label="Afficher le mot de passe" aria-pressed="false" title="Afficher le mot de passe">👁</button></div><div id="confirmation" hidden><label for="confirm">Confirmer le mot de passe</label><div class="password-wrap"><input id="confirm" type="password" autocomplete="new-password"><button class="password-toggle" type="button" data-password-toggle="confirm" aria-label="Afficher la confirmation" aria-pressed="false" title="Afficher la confirmation">👁</button></div></div><p class="error" id="error" role="alert"></p><button id="submit">Se connecter</button></form>
+<p class="tip">Les données restent dans le dossier local de cet ordinateur. Ne communiquez jamais votre mot de passe ni vos sauvegardes.</p></main>
+<script src="./android_adapter.js"></script>
+<script>
+const api=window.rizerieDesktop;const configured=api.isConfigured();const first=!(configured?.configured);document.querySelector('#heading').textContent=first?'Créer le compte administrateur':'Connexion administrateur';document.querySelector('#submit').textContent=first?'Créer et ouvrir':'Se connecter';document.querySelector('#help').textContent=first?'Choisissez un mot de passe de 10 caractères minimum.':'Saisissez le mot de passe créé lors du premier démarrage.';document.querySelector('#confirmation').hidden=!first;document.querySelector('#password').minLength=first?10:1;
+document.querySelector('#loginForm').addEventListener('submit',e=>{e.preventDefault();const p=document.querySelector('#password').value,confirm=document.querySelector('#confirm').value;const r=first?api.createAdmin(p,confirm):api.login(p);if(!r?.ok){document.querySelector('#error').textContent=r?.error||'Connexion impossible.';return;}location.replace('index.html')});
+document.querySelectorAll('[data-password-toggle]').forEach(button=>{
+ const input=document.getElementById(button.dataset.passwordToggle);
+ button.addEventListener('click',()=>{
+  const show=input.type==='password';
+  input.type=show?'text':'password';
+  button.textContent=show?'🙈':'👁';
+  button.setAttribute('aria-pressed',String(show));
+  button.setAttribute('aria-label',show?'Masquer le mot de passe':'Afficher le mot de passe');
+  button.title=show?'Masquer le mot de passe':'Afficher le mot de passe';
+ });
+});
+</script></body></html>
