@@ -27,3 +27,5 @@ Modification supplementaire:
 Correctif personnel mobile : les grilles .cols avec colonnes définies en style inline sont forcées en une seule colonne sur téléphone; panneaux sans chevauchement, largeur bornée et overflow contenu.
 
 Connexion utilisateur : ajout d’un bouton œil pour afficher/masquer le mot de passe administrateur et la confirmation pendant la création du compte. Le mot de passe n’est ni modifié ni transmis par cette fonction.
+Correctif navigation : chaque onglet conserve son action/formulaire ouvert et les champs non enregistrés lorsque vous changez d’onglet puis revenez. Les valeurs sont restaurées après le rendu du formulaire.
+Correctif saisie numérique : les champs optionnels Gasoil reçu, Versement, Stock gasoil initial et quantité reçue de commande démarrent vides. Les champs optionnels laissés vides sont interprétés comme zéro ; le salaire employé démarre vide mais reste obligatoire.
