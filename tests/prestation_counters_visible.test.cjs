@@ -1,0 +1,24 @@
+const fs = require('fs');
+const assert = require('assert');
+const path = require('path');
+const htmlPath = path.join(__dirname, '..', 'android', 'app', 'src', 'main', 'assets', 'index.html');
+const html = fs.readFileSync(htmlPath, 'utf8');
+
+assert(!html.includes('Voir les indicateurs'), 'Old collapsed indicators toggle must stay removed');
+const start = html.indexOf('function prestationsPage()');
+const end = html.indexOf('function calcPrestation()', start);
+assert(start >= 0 && end > start, 'Prestation page function could not be located');
+const pageFn = html.slice(start, end);
+assert(pageFn.includes('class="cards prest-summary-cards"'), 'Prestation KPI cards are missing');
+assert(pageFn.includes("'Paddy enregistré'"), 'Paddy counter is missing');
+assert(pageFn.includes("'Recette service'"), 'Service revenue counter is missing');
+assert(pageFn.includes("'Prestations'"), 'Prestation count is missing');
+assert(pageFn.includes("'Mouvements prestation'"), 'Prestation movement counter is missing');
+assert(pageFn.includes("state.movements.filter(m=>rspMoveOwner(m)==='prestations').length"), 'Prestation movement counter must be scoped to Prestation module');
+assert(pageFn.indexOf('class="cards prest-summary-cards"') < pageFn.indexOf('<div class="cols">'), 'Counters must appear before the forms/actions area');
+const anchorStart = html.indexOf('const visibleCards=[...page.querySelectorAll');
+assert(anchorStart >= 0, 'Visible cards action-menu anchor is missing');
+const anchorEnd = html.indexOf(';', anchorStart);
+const anchor = html.slice(anchorStart, anchorEnd + 1);
+assert(anchor.includes("!el.closest('details:not([open])')"), 'Action buttons must anchor only to visible cards');
+console.log('OK: Prestation counters are visible directly, without a Voir les indicateurs toggle; action menu remains anchored below visible cards.');
