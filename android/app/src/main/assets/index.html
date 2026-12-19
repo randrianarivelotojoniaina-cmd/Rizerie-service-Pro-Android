@@ -273,14 +273,11 @@ textarea{min-height:84px}
   .report-stat>div{padding:9px}
   .report-toolbar{gap:7px}
   .report-detail .table-wrap{max-height:58vh}
-  .mobile-form-toggle{display:flex!important;width:100%;justify-content:center;align-items:center;gap:6px;margin:0 0 8px;border:1px dashed #8eb6de;background:#f0f7ff;color:#14558c;border-radius:8px;min-height:42px;font-weight:800;font-size:12px}
-  .mobile-form-folded{display:none!important}
   .mobile-panel-toggle{cursor:pointer}
   .mobile-panel-toggle:after{content:"  ▾";font-size:11px;opacity:.75}
   .panel.mobile-panel-collapsed>.panel-body{display:none!important}
   .panel.mobile-panel-collapsed>.panel-title:after{content:"  ▸"}
 }
-@media(min-width:681px){.mobile-form-toggle{display:none!important}}
 
 
 /* FIX PERSONNEL MOBILE OVERLAP: override inline two-column grid definitions */
@@ -940,7 +937,7 @@ function submitPayment(){
  putMvt('Paiement personnel',`${employee.ref} · ${employee.name} · ${cash.name} · ${period} · ${note||'Paiement personnel'}`,{amount,date,period,siteId:employee.siteId,cashSourceId:cash.id,employeeId});
  canSave();notify('Paiement enregistré et caisse mise à jour.');render();
 }
-function mouvementsPage(){let ms=state.movements.filter(m=>mvtFilter==='Tous'||m.type===mvtFilter);return head('Mouvements (Mvt)','Historique des transferts, versements, opérations de caisse et GO reçus.','i-list')+`${panel('▤ Historique des mouvements',`<div class="panel-body"><div class="quick-search"><select id="filter-mvt"><option>Tous</option>${[...new Set(state.movements.map(m=>m.type))].map(x=>`<option ${mvtFilter===x?'selected':''}>${esc(x)}</option>`).join('')}</select><button class="btn soft sm" data-action="export-mvts">↓ Exporter CSV</button></div></div><div class="table-wrap rsp-history-scroll"><table class="table"><thead><tr><th>N° Mvt</th><th>Date</th><th>Type</th><th>Détail</th><th class="num">Montant / Quantité</th><th>Action</th></tr></thead><tbody>${ms.length?ms.map(m=>`<tr><td>${esc(m.ref)}</td><td>${new Date(m.date).toLocaleDateString('fr-FR')}</td><td><span class="tag ${m.type==='Versement'?'blue':m.type==='Sortie caisse'?'red':m.type==='GO reçu'?'yellow':''}">${esc(m.type)}</span></td><td class="break">${esc(m.label)}</td><td class="num">${m.amount!=null?money(m.amount):m.quantity!=null?fmt(m.quantity):'—'}</td><td>${rspCanMoveEdit(m)?rspMoveEditButton(m):'—'}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Aucun mouvement.</td></tr>'}</tbody></table></div>`)} `}
+function mouvementsPage(){let ms=state.movements.filter(m=>mvtFilter==='Tous'||m.type===mvtFilter);return head('Mouvements (Mvt)','Historique des transferts, versements, opérations de caisse et GO reçus.','i-list')+`${panel('▤ Historique des mouvements',`<div class="panel-body"><div class="quick-search"><select id="filter-mvt"><option>Tous</option>${[...new Set(state.movements.map(m=>m.type))].map(x=>`<option ${mvtFilter===x?'selected':''}>${esc(x)}</option>`).join('')}</select><button class="btn soft sm" data-action="export-mvts">↓ Exporter CSV</button></div></div><div class="table-wrap rsp-history-scroll"><table class="table"><thead><tr><th>N° Mvt</th><th>Date</th><th>Type</th><th>Détail</th><th class="num">Montant / Quantité</th><th>Action</th></tr></thead><tbody>${ms.length?ms.map(m=>`<tr><td>${esc(m.ref)}</td><td>${new Date(m.date).toLocaleDateString('fr-FR')}</td><td><span class="tag ${m.type==='Versement'?'blue':m.type==='Sortie caisse'?'red':m.type==='GO reçu'?'yellow':''}">${esc(m.type)}</span></td><td class="break">${esc(m.label)}</td><td class="num">${m.amount!=null?money(m.amount):m.quantity!=null?fmt(m.quantity):'—'}</td><td>${rspCanMoveEdit(m)||rspCanMoveDelete(m)?rspMoveEditButton(m):'—'}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">Aucun mouvement.</td></tr>'}</tbody></table></div>`)} `}
 
 /* -------------------------------------------------------------------
  * Rapports et analyses: uses recorded transactions; no fake metrics.
@@ -1236,7 +1233,7 @@ const RSP_EDIT_STYLE = `
 .rsp-action-btn{display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:44px;padding:10px 12px;border:1px solid #bcd3ed;border-radius:9px;background:#fff;color:#174a7e;font-weight:700;font-size:12px;text-align:left}
 .rsp-action-btn:hover{background:#e2f0ff;border-color:#6ca7e7}
 .rsp-action-back{margin:0 0 12px;padding:9px 13px;border:1px solid #bcd3ed;border-radius:8px;background:#fff;color:#174a7e;font-weight:700}
-.rsp-edit-btn{padding:6px 9px;border:1px solid #9fc2e8;border-radius:7px;background:#eef6ff;color:#145ca1;font-size:11px;font-weight:800;white-space:nowrap}
+.rsp-history-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.rsp-delete-btn{padding:6px 9px;border:1px solid #efb5b5;border-radius:7px;background:#fff1f1;color:#a51e1e;font-size:11px;font-weight:800;white-space:nowrap}.rsp-delete-btn:hover{background:#ffe2e2}.rsp-edit-btn{padding:6px 9px;border:1px solid #9fc2e8;border-radius:7px;background:#eef6ff;color:#145ca1;font-size:11px;font-weight:800;white-space:nowrap}
 .rsp-edit-btn:hover{background:#dceeff}
 .rsp-edit-overlay{position:fixed;inset:0;z-index:100000;background:rgba(6,22,45,.62);display:flex;align-items:center;justify-content:center;padding:16px}
 .rsp-edit-dialog{width:min(720px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 20px 70px #061a3b66;padding:20px}
@@ -1254,7 +1251,7 @@ function rspMoveOwner(m){
  if(['Prestation','GO reçu','Versement'].includes(t))return 'prestations';
  if(['Stock initial','Vente magasin','Consommation article','Transfert stock'].includes(t))return 'magasins';
  if(['Transfert caisse','Entrée caisse','Sortie caisse'].includes(t))return 'caisses';
- if(['Paiement personnel','Validation présence','Correction présence','Correction date statut'].includes(t))return 'personnel';
+ if(['Paiement personnel','Validation présence','Correction présence','Correction date statut','Suppression présence'].includes(t))return 'personnel';
  if(t==='Réception commande')return 'commandes';
  if(t==='Consommation GO')return 'rizeries';
  return 'autres';
@@ -1294,8 +1291,9 @@ function rspPrestationMoves(p){
  if(gas.length>1||verse.length>1)return null;
  return {origin,gas:gas[0]||null,verse:verse[0]||null};
 }
-function rspEditButton(kind,id){return `<button type="button" class="rsp-edit-btn" data-rsp-edit="${rspEsc(kind)}" data-id="${rspEsc(id)}">✎ Modifier</button>`}
-function rspMoveEditButton(m){return `<button type="button" class="rsp-edit-btn" data-rsp-edit-mvt="${rspEsc(m.ref)}">✎ Modifier</button>`}
+function rspDeleteButton(kind,id){return `<button type="button" class="rsp-delete-btn" data-rsp-delete="${rspEsc(kind)}" data-id="${rspEsc(id)}">🗑 Supprimer</button>`}
+function rspEditButton(kind,id){return `<div class="rsp-history-actions"><button type="button" class="rsp-edit-btn" data-rsp-edit="${rspEsc(kind)}" data-id="${rspEsc(id)}">✎ Modifier</button>${rspDeleteButton(kind,id)}</div>`}
+function rspMoveEditButton(m){const edit=rspCanMoveEdit(m),del=rspCanMoveDelete(m);return `<div class="rsp-history-actions">${edit?`<button type="button" class="rsp-edit-btn" data-rsp-edit-mvt="${rspEsc(m.ref)}">✎ Modifier</button>`:``}${del?`<button type="button" class="rsp-delete-btn" data-rsp-delete-mvt="${rspEsc(m.ref)}">🗑 Supprimer</button>`:``}</div>`}
 function rspSetMove(m,values){Object.assign(m,values)}
 function rspDirectReverseMove(m){
  const src=mgBy(m.magSourceId),dst=mgBy(m.magDestId),qty=Number(m.quantity),cost=Number(m.cost),art=m.articleId;
@@ -1363,6 +1361,12 @@ function rspResolveMovement(ref){
  return null;
 }
 function rspCanMoveEdit(m){return !!m&&!!rspResolveMovement(m.ref)}
+function rspResolveMovementDelete(ref){
+ const hit=rspResolveMovement(ref);if(hit)return hit;
+ const m=state.movements.find(x=>x.ref===ref);if(m&&m.type==='Stock initial'&&String(m.label||'').startsWith('Gasoil ouverture'))return {kind:'site-gas-opening',id:ref,record:m,move:m};
+ return null;
+}
+function rspCanMoveDelete(m){return !!m&&!!rspResolveMovementDelete(m.ref)}
 function rspOpenEdit(kind,id){
  if(kind==='attendance'){const record=state.attendance.find(x=>x.id===id);if(!record){notify('Présence introuvable.','error');return}if(!isEmployeeActiveOn(state.employees.find(x=>x.id===record.employeeId),record.date)){notify('Cette ligne dépend d’un statut suspendu/inactif et ne peut pas être modifiée ici.','error');return}rspModal(kind,id,record,{});return}
  const list={sale:state.sales,consumption:state.consumptions,opening:state.openingStocks,prestation:state.prestations,payment:state.payments,order:state.purchaseOrders};
@@ -1498,6 +1502,115 @@ function rspSubmitEdit(form){
   throw Error('Type de modification non pris en charge.');
  });
 }
+function rspRemoveMovement(m){if(m)state.movements=state.movements.filter(x=>x!==m)}
+function rspApplyDelete(kind,id,moveRef){
+ if(kind==='sale'){
+  const x=state.sales.find(r=>r.id===id),m=x&&rspFindSaleMove(x);if(!x||!m)throw Error('Vente introuvable ou mouvement lié ambigu.');
+  if(!rspNoLaterInventory(m,[x.magId],x.articleId))throw Error('Suppression bloquée : des mouvements plus récents utilisent ce stock.');
+  const cash=cashBy(x.cashId);if(!cash)throw Error('Caisse de vente introuvable.');if(cash.solde+0.011<x.total)throw Error('Suppression bloquée : la recette a déjà été utilisée dans la caisse.');
+  stockAdd(x.magId,x.articleId,x.qty,x.cost);cash.solde=round2(cash.solde-x.total);state.sales=state.sales.filter(r=>r!==x);rspRemoveMovement(m);return true;
+ }
+ if(kind==='consumption'){
+  const x=state.consumptions.find(r=>r.id===id),m=x&&rspFindConsumptionMove(x);if(!x||!m)throw Error('Consommation introuvable ou mouvement lié ambigu.');
+  if(!rspNoLaterInventory(m,[x.magId],x.articleId))throw Error('Suppression bloquée : des mouvements plus récents utilisent ce stock.');
+  stockAdd(x.magId,x.articleId,x.qty,x.cost);state.consumptions=state.consumptions.filter(r=>r!==x);rspRemoveMovement(m);return true;
+ }
+ if(kind==='site-gas-opening'){
+  const m=state.movements.find(x=>x.ref===(moveRef||id)&&x.type==='Stock initial'&&String(x.label||'').startsWith('Gasoil ouverture'));
+  if(!m)throw Error('Stock initial gasoil introuvable.');
+  const mag=mgBy(m.magDestId),site=siteBy(m.siteId),qty=Number(m.quantity);
+  if(!mag||!site||mag.id!=='m'+site.id||!m.articleId||!Number.isFinite(qty)||qty<=0)throw Error('Référence du stock initial gasoil incomplète.');
+  const related=state.movements.filter(x=>x!==m&&x.articleId===m.articleId&&(x.magSourceId===mag.id||x.magDestId===mag.id));
+  if(related.length||!rspNoLaterInventory(m,[mag.id],m.articleId))throw Error('Suppression bloquée : ce stock initial gasoil a été utilisé dans d’autres mouvements.');
+  if(!rspNear(stock(mag.id,m.articleId),qty))throw Error('Suppression bloquée : le stock réel ne correspond plus à l’ouverture gasoil.');
+  state.stocks[mag.id]??={};state.stockValues[mag.id]??={};state.stocks[mag.id][m.articleId]=0;state.stockValues[mag.id][m.articleId]=0;rspRemoveMovement(m);return true;
+ }
+ if(kind==='transfer'){
+  const m=state.movements.find(x=>x.ref===(moveRef||id)&&x.type==='Transfert stock');if(!m)throw Error('Transfert introuvable.');
+  if(!rspNoLaterInventory(m,[m.magSourceId,m.magDestId],m.articleId))throw Error('Suppression bloquée : des mouvements plus récents dépendent de ce transfert.');
+  rspDirectReverseMove(m);rspRemoveMovement(m);return true;
+ }
+ if(kind==='opening'){
+  const x=state.openingStocks.find(r=>r.ref===id),m=state.movements.find(r=>r.ref===moveRef)||state.movements.find(r=>r.type==='Stock initial'&&String(r.label||'').includes(id));
+  if(!x||!m)throw Error('Stock initial introuvable ou mouvement lié absent.');
+  if(!rspNoLaterInventory(m,[x.magId],x.articleId))throw Error('Suppression bloquée : des mouvements existent après ce stock initial.');
+  if(!Object.prototype.hasOwnProperty.call(x,'replacedDemoQty'))throw Error('Suppression refusée : cette ancienne ouverture ne conserve pas la quantité précédente. Impossible de restaurer le stock avec certitude.');
+  if(Number(x.replacedDemoQty)>0)throw Error('Suppression refusée : ce stock initial a remplacé un stock prérempli dont la valeur précédente n’est pas conservée.');
+  state.stocks[x.magId]??={};state.stockValues[x.magId]??={};state.stocks[x.magId][x.articleId]=0;state.stockValues[x.magId][x.articleId]=0;
+  state.openingStocks=state.openingStocks.filter(r=>r!==x);rspRemoveMovement(m);return true;
+ }
+ if(kind==='prestation'){
+  const p=state.prestations.find(r=>r.id===id),g=p&&rspPrestationMoves(p);if(!p||!g)throw Error('Prestation ou mouvements liés absents/ambigus. Suppression refusée.');
+  const {origin,gas,verse}=g,originCash=cashBy(origin.cashDestId);
+  const sameDaySite=state.prestations.filter(x=>rspDay(x.date)===rspDay(p.date)&&x.siteId===p.siteId);
+  if(sameDaySite.length!==1)throw Error('Suppression refusée : plusieurs prestations existent à la même date et la même rizerie; les mouvements liés ne peuvent pas être identifiés avec certitude.');
+  if(!originCash)throw Error('Caisse de recette introuvable.');
+  if(verse){const from=cashBy(verse.cashSourceId),to=cashBy(verse.cashDestId);if(!from||!to||to.solde+0.011<verse.amount)throw Error('Suppression bloquée : le versement a déjà été utilisé dans la caisse destinataire.');if(from!==originCash)throw Error('Suppression refusée : le circuit du versement ne correspond plus à la caisse de recette.');}
+  if(originCash.solde+(verse?.amount||0)+0.011<p.recette)throw Error('Suppression bloquée : la recette de cette prestation a déjà été utilisée.');
+  if(gas&&!rspNoLaterInventory(gas,[gas.magSourceId,gas.magDestId],gas.articleId))throw Error('Suppression bloquée : le GO transféré a déjà été utilisé dans un mouvement plus récent.');
+  if(gas)rspDirectReverseMove(gas);
+  if(verse){const from=cashBy(verse.cashSourceId),to=cashBy(verse.cashDestId);from.solde=round2(from.solde+verse.amount);to.solde=round2(to.solde-verse.amount);}
+  originCash.solde=round2(originCash.solde-p.recette);
+  state.prestations=state.prestations.filter(r=>r!==p);
+  const linked=new Set([origin,gas,verse].filter(Boolean));state.movements=state.movements.filter(m=>!linked.has(m));return true;
+ }
+ if(kind==='payment'){
+  const p=state.payments.find(r=>r.id===id),m=p&&rspFindPaymentMove(p);if(!p||!m)throw Error('Paiement ou mouvement lié introuvable.');
+  const cash=cashBy(p.cashId);if(!cash)throw Error('Caisse du paiement introuvable.');cash.solde=round2(cash.solde+p.amount);
+  state.payments=state.payments.filter(r=>r!==p);rspRemoveMovement(m);return true;
+ }
+ if(kind==='purchase'){
+  const m=state.movements.find(x=>x.ref===(moveRef||id));if(!m||m.type!=='Sortie caisse'||!m.articleId||!m.magDestId)throw Error('Achat d’article introuvable ou incomplet.');
+  if(!rspNoLaterInventory(m,[m.magDestId],m.articleId))throw Error('Suppression bloquée : des mouvements plus récents concernent cet article.');
+  const mag=mgBy(m.magDestId),cash=cashBy(m.cashSourceId),qty=Number(m.quantity),amount=Number(m.amount),article=artBy(m.articleId);
+  if(!mag||!cash||!article||!Number.isFinite(qty)||qty<=0||!Number.isFinite(amount)||amount<=0)throw Error('Données de l’achat incomplètes.');
+  const q=stock(mag.id,article.id),value=inventoryValue(mag.id,article.id);if(q+1e-8<qty||value===null||value+0.011<amount)throw Error('Suppression bloquée : le stock restant ne permet pas de retirer cet achat sans risque.');
+  state.stocks[mag.id][article.id]=round2(q-qty);state.stockValues[mag.id][article.id]=round2(Math.max(0,value-amount));cash.solde=round2(cash.solde+amount);
+  // Restore the most recent earlier recorded purchase price when one exists.
+  const ix=state.movements.indexOf(m),previous=state.movements.slice(ix+1).find(x=>x.type==='Sortie caisse'&&x.articleId===article.id&&x.magDestId&&Number(x.quantity)>0&&Number(x.amount)>0);
+  if(previous)article.buyPrice=round2(Number(previous.amount)/Number(previous.quantity));
+  rspRemoveMovement(m);return true;
+ }
+ if(kind==='cash'){
+  const m=state.movements.find(x=>x.ref===(moveRef||id));if(!m)throw Error('Opération de caisse introuvable.');const amount=Number(m.amount);if(!Number.isFinite(amount)||amount<=0)throw Error('Montant de l’opération invalide.');
+  if(m.type==='Transfert caisse'){
+   const src=cashBy(m.cashSourceId),dst=cashBy(m.cashDestId);if(!src||!dst)throw Error('Caisses du transfert introuvables.');if(dst.solde+0.011<amount)throw Error('Suppression bloquée : le montant a déjà été utilisé dans la caisse destinataire.');src.solde=round2(src.solde+amount);dst.solde=round2(dst.solde-amount);
+  }else if(m.type==='Entrée caisse'){
+   const dst=cashBy(m.cashDestId);if(!dst)throw Error('Caisse destinataire introuvable.');if(dst.solde+0.011<amount)throw Error('Suppression bloquée : cette entrée a déjà été dépensée.');dst.solde=round2(dst.solde-amount);
+  }else if(m.type==='Sortie caisse'){
+   const src=cashBy(m.cashSourceId);if(!src)throw Error('Caisse source introuvable.');src.solde=round2(src.solde+amount);
+  }else throw Error('Suppression non prise en charge pour ce type d’opération.');
+  rspRemoveMovement(m);return true;
+ }
+ if(kind==='order'){
+  const o=state.purchaseOrders.find(r=>r.id===id);if(!o)throw Error('Bon de commande introuvable.');
+  if(poStatus(o)!=='À recevoir'||(o.receipts||[]).length||o.lines?.some(l=>Number(l.received||0)>0))throw Error('Suppression bloquée : ce bon a été réceptionné ou engagé. Annulez-le selon la procédure prévue.');
+  state.purchaseOrders=state.purchaseOrders.filter(r=>r!==o);return true;
+ }
+ if(kind==='attendance'){
+  const a=state.attendance.find(r=>r.id===id);if(!a)throw Error('Présence introuvable.');
+  const paid=state.payments.some(p=>p.employeeId===a.employeeId&&String(p.period||rspDay(p.date).slice(0,7))===rspDay(a.date).slice(0,7));
+  if(paid)throw Error('Suppression bloquée : un paiement existe déjà pour cet employé et ce mois.');
+  const emp=state.employees.find(e=>e.id===a.employeeId);state.attendance=state.attendance.filter(r=>r!==a);
+  putMvt('Suppression présence',`${emp?.name||'Employé'} · ${a.date} · présence supprimée de l’historique`,{siteId:a.siteId,employeeId:a.employeeId,date:a.date,module:'personnel'});return true;
+ }
+ throw Error('Suppression non disponible pour ce type d’historique.');
+}
+function rspDeleteTransaction(kind,id,moveRef=''){
+ const before=structuredClone(state);
+ try{
+  const result=rspApplyDelete(kind,id,moveRef);if(result!==true)throw Error(result||'Suppression impossible.');
+  if(!canSave())throw Error('La sauvegarde a échoué. Les données ont été restaurées.');
+  notify('Opération supprimée. Le stock, les caisses et les historiques concernés ont été actualisés.');render();return true;
+ }catch(err){state=before;render();notify(err.message||'Suppression refusée.','error');return false;}
+}
+function rspOpenDelete(kind,id,moveRef=''){
+ const labels={'site-gas-opening':'ce stock initial de gasoil',sale:'cette vente',consumption:'cette consommation',transfer:'ce transfert de stock',opening:'ce stock initial',prestation:'cette prestation et ses mouvements liés',payment:'ce paiement personnel',purchase:'cet achat article',cash:'cette opération de caisse',order:'ce bon de commande',attendance:'cette présence'};
+ const label=labels[kind]||'cette opération';
+ if(!confirm(`Confirmer la suppression de ${label} ? Les soldes concernés seront recalculés. Cette action est définitive.`))return false;
+ return rspDeleteTransaction(kind,id,moveRef);
+}
+function rspOpenMovementDelete(ref){const hit=rspResolveMovementDelete(ref);if(!hit){notify('Suppression refusée : historique incomplet ou mouvement ambigu. Aucun solde ne sera modifié.','error');return false}return rspOpenDelete(hit.kind,hit.id,hit.move?.ref||ref)}
 function rspOpenMovementEdit(ref){const hit=rspResolveMovement(ref);if(!hit){notify('Modification non disponible : historique incomplet ou mouvement ambigu. Aucun solde ne sera modifié.','error');return}rspModal(hit.kind,hit.id,hit.record,hit.move,hit.extra||{})}
 
 // Chaque onglet commence par ses actions; l'action choisie seule reste affichée.
@@ -1618,7 +1731,10 @@ function rspInitModuleActions(){
   const anchor=visibleCards||page.querySelector('.heading');if(anchor)anchor.insertAdjacentElement('afterend',menu);else page.prepend(menu);
  }
  const active=groups.has(rspActivePanel)?rspActivePanel:null;
- for(const g of groups.values())for(const p of g.panels)p.hidden=active===null||g.key!==active;
+ for(const g of groups.values())for(const p of g.panels){
+  const shown=active!==null&&g.key===active;p.hidden=!shown;
+  if(shown){p.classList.remove('mobile-panel-collapsed');p.querySelector(':scope > .panel-title')?.setAttribute('aria-expanded','true');}
+ }
  const grid=menu.querySelector('.rsp-action-grid'),back=menu.querySelector('[data-rsp-action-back]');
  if(grid)grid.hidden=active!==null;if(back)back.hidden=active===null;
 }
@@ -1632,6 +1748,8 @@ postRender=function(){
 
 // Interception ciblée avant le gestionnaire générique data-action.
 document.addEventListener('click',e=>{
+ const del=e.target.closest('[data-rsp-delete]');if(del){e.preventDefault();e.stopImmediatePropagation();rspOpenDelete(del.dataset.rspDelete,del.dataset.id);return;}
+ const delMove=e.target.closest('[data-rsp-delete-mvt]');if(delMove){e.preventDefault();e.stopImmediatePropagation();rspOpenMovementDelete(delMove.dataset.rspDeleteMvt);return;}
  const edit=e.target.closest('[data-rsp-edit]');if(edit){e.preventDefault();e.stopImmediatePropagation();rspOpenEdit(edit.dataset.rspEdit,edit.dataset.id);return;}
  const move=e.target.closest('[data-rsp-edit-mvt]');if(move){e.preventDefault();e.stopImmediatePropagation();rspOpenMovementEdit(move.dataset.rspEditMvt);return;}
  const panel=e.target.closest('[data-rsp-panel]');if(panel){e.preventDefault();rspActivePanel=panel.dataset.rspPanel;rspPanelByPage[current]=rspActivePanel;rspInitModuleActions();const panels=[...$('page').querySelectorAll('.panel')].filter(p=>!p.parentElement.closest('.panel'));const chosen=panels.find((p,i)=>rspPanelGroupKey((p.querySelector('.panel-title')?.innerText||`Action ${i+1}`).trim(),i)===rspActivePanel);chosen?.scrollIntoView({behavior:'smooth',block:'start'});return;}
@@ -1904,40 +2022,6 @@ if(location.hash&&MENU.some(m=>m[0]===location.hash.slice(1)))current=location.h
  'use strict';
  const mobile=()=>window.matchMedia('(max-width:680px)').matches;
  // Keep form visibility across app rerenders (for example after saving).
- const mobileFormVisibility=new Map();
- const foldForms=()=>{
-  if(!mobile())return;
-  document.querySelectorAll('#page .panel-body').forEach(body=>{
-   const grids=[...body.querySelectorAll(':scope > .form-grid, :scope > form .form-grid')];
-   grids.forEach((grid,index)=>{
-    if(grid.dataset.mobileFormToggleReady==='1')return;
-    const form=grid.closest('form');
-    const panel=grid.closest('.panel');
-    const panelTitle=(panel?.querySelector(':scope > .panel-title')?.innerText||'').trim();
-    const pageTitle=(document.querySelector('#page h1')?.innerText||document.querySelector('#page h2')?.innerText||'page').trim();
-    const firstLabel=(grid.querySelector('label')?.innerText||'form').trim().slice(0,50);
-    const stableFormId=form?.id||grid.id||`${panelTitle}|${firstLabel}|${index}`;
-    const key=`${pageTitle}::${panelTitle}::${stableFormId}`;
-    if(!mobileFormVisibility.has(key))mobileFormVisibility.set(key,false);
-    grid.dataset.mobileFormToggleReady='1';
-    const toggle=document.createElement('button');
-    toggle.type='button';
-    toggle.className='mobile-form-toggle';
-    const paint=()=>{
-     const open=mobileFormVisibility.get(key)===true;
-     grid.classList.toggle('mobile-form-folded',!open);
-     toggle.textContent=open?'－ Masquer le formulaire':'＋ Afficher le formulaire';
-     toggle.setAttribute('aria-expanded',String(open));
-    };
-    toggle.addEventListener('click',()=>{
-     mobileFormVisibility.set(key,!mobileFormVisibility.get(key));
-     paint();
-    });
-    grid.parentNode.insertBefore(toggle,grid);
-    paint();
-   });
-  });
- };
  const preparePanels=()=>{
   if(!mobile())return;
   document.querySelectorAll('#page .panel').forEach(panel=>{
@@ -1958,7 +2042,7 @@ if(location.hash&&MENU.some(m=>m[0]===location.hash.slice(1)))current=location.h
    title.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
   });
  };
- const run=()=>{preparePanels();foldForms();};
+ const run=()=>{preparePanels();};
  const obs=new MutationObserver(run);
  document.addEventListener('DOMContentLoaded',()=>{
   const page=document.getElementById('page');

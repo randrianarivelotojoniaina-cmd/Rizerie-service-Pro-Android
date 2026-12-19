@@ -15,14 +15,13 @@ assert(adapter.includes("rpc('export'"),'rpsync export missing');
 assert(adapter.includes("rpc('import'"),'rpsync import missing');
 assert(adapter.includes('.rpsync'),'rpsync extension missing');
 assert(html.includes('ANDROID MOBILE COMPACT V1'),'mobile compact CSS missing');
-assert(html.includes('mobile-form-toggle'),'form fold control missing');
+assert(!html.includes('mobile-form-toggle'),'per-form fold control must be removed; action selection opens its form directly');
 assert(html.includes('mobile-panel-collapsed'),'panel collapse support missing');
 assert(gradle.includes('2.7.3-compact-no-qr'),'combined version name missing');
 console.log('OK: no QR scanner; .rpsync export/import retained; compact mobile UI present (static contract only).');
 
-assert(html.includes('mobileFormVisibility'),'form open/closed state persistence missing');
-assert(html.includes('mobileFormToggleReady'),'form toggle deduplication missing');
-assert(html.includes('Masquer le formulaire'),'manual form close action missing');
+assert(!html.includes('mobileFormVisibility'),'obsolete per-form visibility state remains');
+assert(!html.includes('Afficher le formulaire')&&!html.includes('Masquer le formulaire'),'manual form reveal/hide controls must be absent');
 
 assert(html.includes('FIX PERSONNEL MOBILE OVERLAP'),'mobile grid overlap fix missing');
 assert(html.includes('grid-template-columns:minmax(0,1fr)!important'),'mobile one-column override missing');

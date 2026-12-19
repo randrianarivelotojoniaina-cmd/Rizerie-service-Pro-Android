@@ -6,7 +6,7 @@ CONTENU
   se trouvent dans Windows/resources/app.asar.
 - android/: projet source Android Gradle.
 - tests/: tests de contrat Android et tests simulés des modifications de
-  transactions (vente, achat d’article, consommation, transfert, caisse, présence, prestation).
+  transactions (vente, achat d’article, consommation, transfert, caisse, présence, prestation et suppression sécurisée).
 - .github/workflows/build-android-apk.yml: compilation Android automatique
   depuis la racine du dépôt GitHub.
 
@@ -29,14 +29,17 @@ MODIFICATIONS INCLUSES
   liés à l’action choisie.
 - Historiques défilants verticalement (environ dix lignes visibles selon la
   hauteur de l’écran, toutes les lignes restent accessibles).
-- Boutons Modifier sur les historiques opérationnels pris en charge, avec
-  recalcul des mouvements liés lorsque les données permettent une correction
-  fiable. Les opérations dépendantes plus récentes ou les historiques incomplets
-  bloquent la correction pour éviter de fausser stocks et caisses.
+- Boutons Modifier et Supprimer côte à côte sur les historiques opérationnels
+  pris en charge. La suppression annule les écritures liées et réajuste stock,
+  caisse et historique. Elle est refusée si des mouvements plus récents
+  dépendent de l’opération, si le solde ne permet pas l’annulation ou si les
+  références historiques sont absentes ou ambiguës. Les bons déjà réceptionnés
+  et les traces d’audit protégées ne sont pas supprimables depuis cette interface.
 - Compteurs de mouvements affectés au module propriétaire : les opérations
   GO reçu et versement rattachées à une prestation ne sont pas comptées comme
   mouvements Magasin ou Caisse.
-- Les corrections de présence conservent un mouvement d’audit distinct.
+- Les corrections et suppressions de présence conservent des mouvements d’audit distincts; une présence déjà payée pour le mois est protégée contre la suppression.
+- Sur Android, le bouton supplémentaire « Afficher le formulaire » a été retiré : choisir une action montre immédiatement son formulaire. Les panneaux d’action s’ouvrent automatiquement même s’ils étaient précédemment repliés.
 - Navigation ☰ existante conservée, fermeture en cliquant à l’extérieur.
 
 TESTS
@@ -44,6 +47,7 @@ Depuis la racine du dépôt :
   node tests/android_qr_contract.test.js
   node tests/rsp_transaction_core.test.cjs
   node tests/rsp_transaction_extended.test.cjs
+  node tests/rsp_transaction_delete.test.cjs
 
 Les tests de transactions sont des tests simulés sur les fonctions de correction,
 ils ne remplacent pas un essai réel sur PC ou téléphone. L’APK debug produit par
