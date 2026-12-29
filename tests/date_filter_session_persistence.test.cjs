@@ -4,7 +4,7 @@ const checks = [
   ['session-only date cache', /const\s+rspSessionDateValues\s*=\s*new\s+Map\(\)/],
   ['capture date input changes', /document\.addEventListener\('input',e=>\{rspRememberSessionDate\(e\.target\)/],
   ['capture date change events', /document\.addEventListener\('change',e=>\{rspRememberSessionDate\(e\.target\)/],
-  ['restore after rerender', /function postRender\([\s\S]*?rspRestoreSessionDates\(\)\s*;\s*\}/],
+  ['restore after rerender with startup-safe guard', /function postRender\([\s\S]*?if\(typeof rspRestoreSessionDates===['\"]function['\"]\)rspRestoreSessionDates\(\)\s*;[\s\S]*?\}/],
   ['only date inputs with ids are restored', /querySelectorAll\('#page input\[type=\\"date\\"\]\[id\]'\)/],
   ['no persistent storage for date cache', !/localStorage\.(?:setItem|getItem)\([^\n]*rspSessionDate|sessionStorage\.(?:setItem|getItem)\([^\n]*rspSessionDate/.test(html)],
 ];

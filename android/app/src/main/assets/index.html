@@ -1898,7 +1898,9 @@ function rspInitModuleActions(){
 const __rspOriginalPostRender=postRender;
 postRender=function(){
  __rspOriginalPostRender();
- rspRestoreSessionDates();
+ // The SQLite startup can render before the later date-helper script is evaluated.
+ // Guard the optional helper during startup; it is available on subsequent renders.
+ if(typeof rspRestoreSessionDates==='function')rspRestoreSessionDates();
  rspInitModuleActions();
  if(rspPendingDraftRestorePage===current){rspRestorePageDraft(current);rspPendingDraftRestorePage=null;}
 };
