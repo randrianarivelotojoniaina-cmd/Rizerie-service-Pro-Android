@@ -17,6 +17,16 @@ assert(html.includes("const visibleCards=[...page.querySelectorAll('.cards')].fi
   'Visible-card anchor guard is missing');
 assert(html.includes("const anchor=visibleCards||page.querySelector('.heading');"),
   'Action menu does not fall back to the page heading');
+assert(html.includes("rspActivePanel=current==='prestations'?null:"),
+  'Prestation must reset to the open action-buttons menu when the page is entered');
+assert(html.includes("if(has('historique'))return 'workflow-prestation-history';"),
+  'Prestation history must have its own direct action button');
+assert(html.includes("if(has('nouvelle prestation','calculs automatiques','règles de saisie'))return 'workflow-prestation-entry';"),
+  'New Prestation must have its own direct action button');
+assert(html.includes("'workflow-prestation-entry':'＋ Nouvelle prestation'"),
+  'New Prestation action button label is missing');
+assert(html.includes("'workflow-prestation-history':'▤ Historique des prestations'"),
+  'Prestation history action button label is missing');
 assert(html.includes("p.classList.remove('mobile-panel-collapsed')"), 'Selecting an action must expand its form panel immediately');
 assert(html.includes('data-rsp-delete=') && html.includes('data-rsp-delete-mvt='), 'History delete controls are missing');
 

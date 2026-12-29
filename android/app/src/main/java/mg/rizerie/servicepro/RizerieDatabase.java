@@ -63,6 +63,64 @@ final class RizerieDatabase extends SQLiteOpenHelper {
     return new JSONObject().put("product","Rizerie Service Pro").put("format",1).put("kind","mobile-events").put("deviceId",deviceId()).put("createdAt",new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX",java.util.Locale.ROOT).format(new java.util.Date())).put("events",list);
   }
   int pending(){try(Cursor c=getReadableDatabase().rawQuery("SELECT count(1) FROM outbox",null)){c.moveToFirst();return c.getInt(0);}}
+
+  // Full encrypted local backup: operational state, admin credentials, device identity and pending journal.
+  JSONObject fullBackup() throws Exception {
+    SQLiteDatabase db=getReadableDatabase();
+    JSONObject admin=new JSONObject();
+    try(Cursor c=db.rawQuery("SELECT salt,hash FROM admin WHERE id=1",null)){
+      if(!c.moveToFirst())throw new Exception("Compte administrateur introuvable");
+      admin.put("salt",c.getString(0)).put("hash",c.getString(1));
+    }
+    JSONArray journal=new JSONArray();
+    try(Cursor c=db.rawQuery("SELECT payload FROM outbox ORDER BY created_at,event_id",null)){
+      while(c.moveToNext())journal.put(new JSONObject(c.getString(0)));
+    }
+    int revision;JSONObject state;
+    try(Cursor c=db.rawQuery("SELECT rev,payload FROM state WHERE id=1",null)){
+      if(!c.moveToFirst())throw new Exception("Base locale introuvable");
+      revision=c.getInt(0);state=new JSONObject(c.getString(1));
+    }
+    return new JSONObject().put("product","Rizerie Service Pro")
+      .put("format",1).put("kind","android-full-backup")
+      .put("createdAt",new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX",java.util.Locale.ROOT).format(new java.util.Date()))
+      .put("deviceId",deviceId()).put("revision",revision).put("state",state)
+      .put("admin",admin).put("outbox",journal);
+  }
+
+  JSONObject restoreFullBackup(JSONObject data) throws Exception {
+    if(!"Rizerie Service Pro".equals(data.optString("product"))||data.optInt("format")!=1||!"android-full-backup".equals(data.optString("kind")))
+      throw new Exception("Ce fichier n'est pas une sauvegarde complète Rizerie Android");
+    JSONObject st=data.optJSONObject("state"),admin=data.optJSONObject("admin");
+    JSONArray journal=data.optJSONArray("outbox");
+    if(st==null||admin==null||journal==null)throw new Exception("Sauvegarde incomplète");
+    if(!st.has("articles")||!st.has("sites")||!st.has("magasins")||!st.has("caisses")||!st.has("stocks")||!st.has("movements")||!st.has("prestations"))
+      throw new Exception("Données de gestion incomplètes dans la sauvegarde");
+    String salt=admin.optString("salt"),hash=admin.optString("hash"),restoredDevice=data.optString("deviceId");
+    if(!salt.matches("[0-9a-fA-F]{32}")||!hash.matches("[0-9a-fA-F]{64}"))throw new Exception("Compte administrateur invalide dans la sauvegarde");
+    if(!restoredDevice.matches("android_[A-Za-z0-9_-]{8,80}"))throw new Exception("Identifiant appareil invalide");
+    int revision=data.optInt("revision",-1);if(revision<0)throw new Exception("Révision de base invalide");
+    java.util.HashSet<String> ids=new java.util.HashSet<>();
+    for(int i=0;i<journal.length();i++){
+      JSONObject event=journal.optJSONObject(i);
+      if(event==null||event.optString("id").isEmpty()||event.optString("createdAt").isEmpty())throw new Exception("Journal de synchronisation invalide");
+      if(!ids.add(event.getString("id")))throw new Exception("Événement dupliqué dans la sauvegarde");
+    }
+    SQLiteDatabase db=getWritableDatabase();db.beginTransaction();
+    try{
+      db.execSQL("UPDATE state SET rev=?,payload=? WHERE id=1",new Object[]{revision,st.toString()});
+      db.execSQL("DELETE FROM outbox");
+      for(int i=0;i<journal.length();i++){JSONObject event=journal.getJSONObject(i);
+        db.execSQL("INSERT INTO outbox(event_id,device_id,created_at,payload) VALUES(?,?,?,?)",
+          new Object[]{event.getString("id"),event.optString("deviceId",restoredDevice),event.getString("createdAt"),event.toString()});
+      }
+      db.execSQL("INSERT OR REPLACE INTO admin(id,salt,hash) VALUES(1,?,?)",new Object[]{salt.toLowerCase(java.util.Locale.ROOT),hash.toLowerCase(java.util.Locale.ROOT)});
+      db.execSQL("INSERT OR REPLACE INTO meta(k,v) VALUES('deviceId',?)",new Object[]{restoredDevice});
+      db.setTransactionSuccessful();
+      return new JSONObject().put("ok",true).put("pending",journal.length()).put("revision",revision);
+    }finally{db.endTransaction();}
+  }
+
   JSONObject importMaster(JSONObject data) throws Exception {
     if(!"Rizerie Service Pro".equals(data.getString("product"))||data.getInt("format")!=1||!"pc-snapshot".equals(data.getString("kind")))throw new Exception("Fichier PC invalide");
     JSONObject st=data.getJSONObject("state");

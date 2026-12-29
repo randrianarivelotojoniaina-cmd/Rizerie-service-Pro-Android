@@ -35,3 +35,33 @@ Correctif historique — Actions de suppression :
 - Une confirmation explicite est demandée avant chaque suppression.
 
 Tests supplémentaires : node tests/rsp_transaction_delete.test.cjs
+
+SAUVEGARDE COMPLETE ET RESTAURATION LOCALE (V27)
+------------------------------------------------
+Depuis l'application Android, ouvrez le bouton rond « ⇄ » en bas à droite.
+La fenêtre « Données locales & sauvegarde » propose :
+- « Sauvegarde complète (.rpbak) » : exporte l'état SQLite complet, le compte
+  administrateur, l'identité de l'appareil et toutes les opérations en attente.
+- « Restaurer une sauvegarde (.rpbak) » : lit un fichier de sauvegarde choisi
+  avec le sélecteur Android et remplace la base locale dans une transaction.
+
+Le fichier .rpbak est chiffré avec AES-GCM. Le code secret choisi doit avoir
+au moins 10 caractères. Il faut conserver ce code : sans lui, le fichier ne
+peut pas être restauré. Gardez le fichier et le code secret séparément.
+La restauration remplace les données et le compte administrateur actuels ;
+après restauration, reconnectez-vous avec le mot de passe du compte contenu
+dans la sauvegarde. Faites une sauvegarde récente avant de restaurer.
+
+La fonction « Exporter opérations vers PC (.rpsync) » reste distincte : elle
+sert uniquement à la synchronisation Android → PC, pas à la restauration
+complète locale.
+
+Correctif écran Prestations — actions directes
+----------------------------------------------
+- Le menu des actions est affiché dès l'entrée dans l'onglet Prestations;
+  aucun bouton « Voir les indicateurs » ou étape préalable n'est nécessaire.
+- Deux actions sont disponibles immédiatement : « Nouvelle prestation » et
+  « Historique des prestations ».
+- Le choix d'une action ouvre directement le panneau correspondant.
+- En revenant dans l'onglet Prestations, le menu des actions est de nouveau
+  affiché par défaut.

@@ -1,0 +1,23 @@
+const fs = require('fs');
+const assert = require('assert');
+const root = 'android/app/src/main/';
+const adapter = fs.readFileSync(root + 'assets/android_adapter.js', 'utf8');
+const main = fs.readFileSync(root + 'java/mg/rizerie/servicepro/MainActivity.java', 'utf8');
+const db = fs.readFileSync(root + 'java/mg/rizerie/servicepro/RizerieDatabase.java', 'utf8');
+const crypto = fs.readFileSync(root + 'java/mg/rizerie/servicepro/CryptoPack.java', 'utf8');
+
+assert(adapter.includes('Sauvegarde complète (.rpbak)'), 'full-backup action missing');
+assert(adapter.includes('Restaurer une sauvegarde (.rpbak)'), 'full-restore action missing');
+assert(adapter.includes("rpc('backup-full',{pass})"), 'native full-backup bridge call missing');
+assert(adapter.includes("rpc('restore-full',{pass})"), 'native full-restore bridge call missing');
+assert(main.includes('FULL_BACKUP=212,FULL_RESTORE=213'), 'document picker actions missing');
+assert(main.includes('CryptoPack.encrypt(db.fullBackup(),pendingPass)'), 'backup must be encrypted');
+assert(main.includes('CryptoPack.decrypt(bytes.toString("UTF-8"),pendingPass)'), 'restore must decrypt file');
+assert(main.includes('db.restoreFullBackup(p)'), 'restore must use transactional database restore');
+assert(db.includes('JSONObject fullBackup()'), 'full database snapshot function missing');
+assert(db.includes('JSONObject restoreFullBackup(JSONObject data)'), 'database restore function missing');
+assert(db.includes('DELETE FROM outbox'), 'restore must replace pending event journal');
+assert(db.includes('INSERT OR REPLACE INTO admin'), 'restore must restore admin account');
+assert(db.includes("INSERT OR REPLACE INTO meta(k,v) VALUES('deviceId',?)"), 'restore must restore device identity');
+assert(crypto.includes('AES/GCM/NoPadding'), 'backup encryption must use authenticated encryption');
+console.log('OK: encrypted full Android backup and transactional restore are wired to the in-app file picker.');

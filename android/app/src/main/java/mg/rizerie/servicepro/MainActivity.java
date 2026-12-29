@@ -21,7 +21,7 @@ import java.nio.charset.StandardCharsets;
 
 public final class MainActivity extends Activity {
   private WebView web;private RizerieDatabase db;
-  private static final int EXPORT=210,IMPORT=211;
+  private static final int EXPORT=210,IMPORT=211,FULL_BACKUP=212,FULL_RESTORE=213;
   private String pendingPass="";private String pendingExport="";private boolean unlocked=false;
   @Override public void onCreate(Bundle saved){super.onCreate(saved);db=new RizerieDatabase(this);
     web=new WebView(this);setContentView(web);
@@ -54,16 +54,31 @@ public final class MainActivity extends Activity {
           runOnUiThread(()->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("*/*");startActivityForResult(i,IMPORT);});
           return new JSONObject().put("ok",true).put("pending",true).toString();
         }
+        if("backup-full".equals(op)){
+          pendingPass=a.getString("pass");if(pendingPass.length()<10)throw new Exception("Code secret de 10 caractères minimum requis");
+          pendingExport=CryptoPack.encrypt(db.fullBackup(),pendingPass);
+          runOnUiThread(()->{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("application/octet-stream");i.putExtra(Intent.EXTRA_TITLE,"Rizerie_Service_Pro_Sauvegarde_"+new java.text.SimpleDateFormat("yyyyMMdd_HHmm",java.util.Locale.ROOT).format(new java.util.Date())+".rpbak");startActivityForResult(i,FULL_BACKUP);});
+          return new JSONObject().put("ok",true).put("pending",true).toString();
+        }
+        if("restore-full".equals(op)){
+          pendingPass=a.getString("pass");if(pendingPass.length()<10)throw new Exception("Code secret de 10 caractères minimum requis");
+          runOnUiThread(()->{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("*/*");startActivityForResult(i,FULL_RESTORE);});
+          return new JSONObject().put("ok",true).put("pending",true).toString();
+        }
         throw new Exception("Opération Android inconnue");
       }catch(Exception e){try{return new JSONObject().put("ok",false).put("error",e.getMessage()).toString();}catch(Exception x){return "{\"ok\":false}";}}
     }
   }
   @Override protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);
-    if(result!=RESULT_OK||data==null||data.getData()==null){jsEvent("Opération annulée");return;}
+    if(result!=RESULT_OK||data==null||data.getData()==null){pendingPass="";pendingExport="";jsEvent("Opération annulée");return;}
     Uri uri=data.getData();try{
-      if(request==EXPORT){try(OutputStream o=getContentResolver().openOutputStream(uri,"wt")){o.write(pendingExport.getBytes(StandardCharsets.UTF_8));o.flush();}jsEvent("Export Android effectué. Transférez le fichier .rpsync vers le PC.");}
-      else if(request==IMPORT){ByteArrayOutputStream bytes=new ByteArrayOutputStream();try(InputStream in=getContentResolver().openInputStream(uri)){byte[] buf=new byte[8192];int n;while((n=in.read(buf))>0){bytes.write(buf,0,n);if(bytes.size()>24000000)throw new Exception("Fichier trop volumineux");}}
-        JSONObject p=CryptoPack.decrypt(bytes.toString("UTF-8"),pendingPass);db.importMaster(p);jsEvent("Base PC importée avec succès. Redémarrez l'application pour actualiser les écrans.");}
+      if(request==EXPORT||request==FULL_BACKUP){try(OutputStream o=getContentResolver().openOutputStream(uri,"wt")){if(o==null)throw new Exception("Impossible d'ouvrir le fichier de destination");o.write(pendingExport.getBytes(StandardCharsets.UTF_8));o.flush();}
+        jsEvent(request==EXPORT?"Export Android effectué. Transférez le fichier .rpsync vers le PC.":"Sauvegarde complète créée. Conservez le fichier .rpbak et son code secret dans deux endroits sûrs.");}
+      else if(request==IMPORT||request==FULL_RESTORE){ByteArrayOutputStream bytes=new ByteArrayOutputStream();try(InputStream in=getContentResolver().openInputStream(uri)){if(in==null)throw new Exception("Impossible de lire le fichier");byte[] buf=new byte[8192];int n;while((n=in.read(buf))>0){bytes.write(buf,0,n);if(bytes.size()>24000000)throw new Exception("Fichier trop volumineux (24 Mo maximum)");}}
+        JSONObject p=CryptoPack.decrypt(bytes.toString("UTF-8"),pendingPass);
+        if(request==IMPORT){db.importMaster(p);jsEvent("Base PC importée avec succès. Redémarrez l'application pour actualiser les écrans.");}
+        else{db.restoreFullBackup(p);unlocked=false;web.loadUrl("file:///android_asset/login.html");Toast.makeText(this,"Restauration complète réussie. Reconnectez-vous avec le compte de la sauvegarde.",Toast.LENGTH_LONG).show();}
+      }
     }catch(Exception e){jsEvent("Erreur de synchronisation : "+e.getMessage());}
     finally{pendingPass="";pendingExport="";}
   }
